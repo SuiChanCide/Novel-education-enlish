@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LanguageNovel - Изучайте языки через истории</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Главная страница */
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding: 40px 0;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .main-page-content {
+            display: flex;
+            align-items: center;
+            min-height: 80vh;
+        }
+
+        .content {
+            flex: 1;
+            padding-right: 40px;
+        }
+
+        .title {
+            font-size: 48px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: 24px;
+            color: #7f8c8d;
+            margin-bottom: 40px;
+            line-height: 1.5;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #3498db;
+            border: 2px solid #3498db;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f8f9fa;
+        }
+
+        .btn-success {
+            background-color: #27ae60;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+        }
+
+        .image-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .main-image {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Модальные окна */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background-color: white;
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            transform: translateY(50px);
+            transition: transform 0.4s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-title {
+            font-size: 32px;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .option {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .option:hover {
+            transform: scale(1.05);
+            border-color: #3498db;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .option-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .option-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .option-level {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+
+        /* Страница истории */
+        .story-content {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .story-title {
+            font-size: 32px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .story-scene {
+            display: none;
+        }
+
+        .story-scene.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .scene-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .scene-text {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #34495e;
+            min-height: 120px;
+        }
+
+        .story-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .language-exercise {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 4px solid #3498db;
+        }
+
+        .exercise-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        /* Карточки историй */
+        .story-card {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .story-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .story-card-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .story-card-level {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: #3498db;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .story-card-content {
+            padding: 20px;
+        }
+
+        .story-card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .story-card-description {
+            font-size: 14px;
+            color: #7f8c8d;
+            line-height: 1.5;
+        }
+
+        /* Окно завершения */
+        .completion-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .completion-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .completion-modal {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 50px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            color: white;
+            transform: scale(0.8);
+            transition: transform 0.4s ease;
+        }
+
+        .completion-overlay.active .completion-modal {
+            transform: scale(1);
+        }
+
+        .completion-title {
+            font-size: 36px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .completion-text {
+            font-size: 18px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .completion-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .completion-buttons-row {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        /* Страница тестирования */
+        .test-content {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .test-question {
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .test-question.active {
+            display: block;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .answers-container {
+            display: grid;
+            gap: 15px;
+        }
+
+        .answer-btn {
+            padding: 15px 20px;
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 16px;
+        }
+
+        .answer-btn:hover {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .answer-btn.correct {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        .answer-btn.incorrect {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .test-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .test-progress {
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: #7f8c8d;
+        }
+
+        /* Страница результатов теста */
+        .results-content {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .results-title {
+            font-size: 32px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .stat-correct .stat-number {
+            color: #28a745;
+        }
+
+        .stat-incorrect .stat-number {
+            color: #dc3545;
+        }
+
+        .review-item {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+
+        .review-question {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .review-answer {
+            padding: 10px;
+            border-radius: 8px;
+            margin: 5px 0;
+        }
+
+        .review-answer.correct {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .review-answer.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .review-explanation {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e9ecef;
+            border-radius: 8px;
+            font-style: italic;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .main-page-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .content {
+                padding-right: 0;
+                margin-bottom: 40px;
+            }
+
+            .title {
+                font-size: 36px;
+            }
+
+            .subtitle {
+                font-size: 18px;
+            }
+
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+
+            .completion-buttons-row {
+                flex-direction: column;
+            }
+
+            .results-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Главная страница -->
+    <div class="page active" id="mainPage">
+        <div class="container">
+            <div class="main-page-content">
+                <div class="content">
+                    <h1 class="title">Изучайте языки через истории</h1>
+                    <p class="subtitle">Погрузитесь в увлекательные сюжеты и изучайте грамматику иностранных языков в контексте</p>
+                    <button class="btn" id="chooseLanguageBtn">Выбрать язык для изучения</button>
+                    <button class="btn btn-secondary" id="testKnowledgeBtn">Протестировать знания</button>
+                </div>
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" alt="Изучение языков" class="main-image">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно выбора языка -->
+    <div class="modal-overlay" id="languageModal">
+        <div class="modal">
+            <h2 class="modal-title">Выберите язык для изучения</h2>
+            <div class="options-container">
+                <div class="option" data-lang="english">
+                    <div class="option-icon">🇬🇧</div>
+                    <div class="option-title">English</div>
+                    <div class="option-level">A1-C1</div>
+                </div>
+                <div class="option" data-lang="german">
+                    <div class="option-icon">🇩🇪</div>
+                    <div class="option-title">Deutsch</div>
+                    <div class="option-level">A1-B2</div>
+                </div>
+                <div class="option" data-lang="italian">
+                    <div class="option-icon">🇮🇹</div>
+                    <div class="option-title">Italiano</div>
+                    <div class="option-level">A1-B1</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно выбора истории -->
+    <div class="modal-overlay" id="storyModal">
+        <div class="modal">
+            <h2 class="modal-title">Выберите историю</h2>
+            <div class="options-container" id="storiesContainer">
+                <!-- Истории будут добавлены динамически -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница истории -->
+    <div class="page" id="storyPage">
+        <div class="container">
+            <div class="story-content" id="storyContent">
+                <!-- Контент истории будет добавлен динамически -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница тестирования -->
+    <div class="page" id="testPage">
+        <div class="container">
+            <div class="test-content" id="testContent">
+                <!-- Контент теста будет добавлен динамически -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница результатов теста -->
+    <div class="page" id="resultsPage">
+        <div class="container">
+            <div class="results-content" id="resultsContent">
+                <!-- Контент результатов будет добавлен динамически -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Окно завершения истории -->
+    <div class="completion-overlay" id="completionModal">
+        <div class="completion-modal">
+            <h2 class="completion-title">Поздравляем! 🎉</h2>
+            <p class="completion-text" id="completionText"></p>
+            <div class="completion-buttons">
+                <div class="completion-buttons-row">
+                    <button class="btn btn-secondary" id="backToHomeBtn">Главная</button>
+                    <button class="btn" id="nextLevelBtn">Перейти на новый уровень</button>
+                </div>
+                <button class="btn btn-success" id="testKnowledgeCompletionBtn">Протестировать знания</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Данные для историй с пошаговыми сценариями
+        const storiesData = {
+            english: [
+                {
+                    title: "Тайна старого замка",
+                    level: "A1",
+                    description: "Изучайте базовые фразы и простые времена в увлекательном детективе",
+                    scenes: [
+                        {
+                            image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Вы прибываете в старинный замок вашего друга Джеймса. Замок выглядит величественно, но в его стенах скрывается тайна...",
+                            exercise: {
+                                title: "Изучаем приветствия:",
+                                content: "Hello! My name is [Ваше имя]. Nice to meet you!"
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1598979340357-589a3ce4a5d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Джеймс встречает вас у ворот. Он выглядит взволнованным: 'Семейная реликвия - золотой медальон XVI века - пропала!'",
+                            exercise: {
+                                title: "Задаем вопросы:",
+                                content: "What happened? When did you see it last?"
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "В библиотеке вы находите первую подсказку - старую записку с таинственными символами.",
+                            exercise: {
+                                title: "Описание предметов:",
+                                content: "This is an old book. The symbols are strange and mysterious."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "За книжным шкафом вы обнаруживаете потайную дверь! Она ведет в скрытую комнату...",
+                            exercise: {
+                                title: "Настоящее простое время:",
+                                content: "I find a secret door. We explore the room carefully."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1578321272176-b7bbc06759d4?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "В скрытой комнате вы находите не только медальон, но и старинный дневник, раскрывающий семейную тайну!",
+                            exercise: {
+                                title: "Радость и завершение:",
+                                content: "We found the medal! It is beautiful and very old. The mystery is solved!"
+                            }
+                        }
+                    ]
+                },
+                {
+                    title: "Приключения в Лондоне",
+                    level: "A2",
+                    description: "Освойте прошедшее время и расширьте словарный запас в захватывающем путешествии",
+                    scenes: [
+                        {
+                            image: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Ваше первое утро в Лондоне. Вы отправляетесь на стажировку в международную компанию.",
+                            exercise: {
+                                title: "Прошедшее время:",
+                                content: "I arrived in London yesterday. The flight was long but comfortable."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1505761671935-60b3a7427bad?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "По пути в офис вы встречаете загадочного незнакомца, который просит о помощи.",
+                            exercise: {
+                                title: "Вопросы в прошлом:",
+                                content: "What did he say? Where did he go?"
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1549144517-8d84c0b23e54?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "В офисе вы знакомитесь с коллегами и получаете первое задание - подготовить презентацию.",
+                            exercise: {
+                                title: "Описание действий:",
+                                content: "I was working on the presentation when my colleague called me."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1531058020387-3be344556be6?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Вечером вы исследуете Лондон и находите ключ к разгадке тайны незнакомца.",
+                            exercise: {
+                                title: "Сложные предложения:",
+                                content: "Although it was late, I decided to continue my investigation."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Вы раскрываете тайну и помогаете новому другу, одновременно улучшая свой английский!",
+                            exercise: {
+                                title: "Выражение эмоций:",
+                                content: "I was so happy when we solved the mystery together!"
+                            }
+                        }
+                    ]
+                },
+                {
+                    title: "Загадка бизнес-конференции",
+                    level: "B1",
+                    description: "Развивайте навыки делового общения и изучайте сложные грамматические конструкции",
+                    scenes: [
+                        {
+                            image: "https://images.unsplash.com/photo-1551836026-d5c8c1d20900?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Вы приезжаете в Нью-Йорк для участия в международной бизнес-конференции.",
+                            exercise: {
+                                title: "Деловые приветствия:",
+                                content: "Good morning. I'm here for the business conference. My name is [Ваше имя]."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Во время презентации вы замечаете подозрительное поведение одного из участников.",
+                            exercise: {
+                                title: "Условные предложения:",
+                                content: "If I see something suspicious, I will report it to security."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1565689228864-0cbd31e57b94?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Вы решаете провести собственное расследование, осторожно расспрашивая коллег.",
+                            exercise: {
+                                title: "Косвенная речь:",
+                                content: "He said that he had noticed unusual activity near the main hall."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Обнаружив важные доказательства, вы сталкиваетесь с корпоративным шпионом.",
+                            exercise: {
+                                title: "Пассивный залог:",
+                                content: "The documents were stolen from the conference room yesterday."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1543286386-713bdd548da4?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Вы успешно раскрываете заговор и получаете повышение за свою смелость!",
+                            exercise: {
+                                title: "Совершенные времена:",
+                                content: "I have never experienced such an exciting adventure in my career!"
+                            }
+                        }
+                    ]
+                }
+            ],
+            german: [
+                {
+                    title: "Загадки Берлина",
+                    level: "A1",
+                    description: "Освойте базовые фразы и простые конструкции в детективной истории",
+                    scenes: [
+                        {
+                            image: "https://images.unsplash.com/photo-1560930950-5cc20e5e2bdb?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Вы приезжаете в Берлин на летние курсы немецкого. Город встречает вас солнечной погодой и новыми знакомствами.",
+                            exercise: {
+                                title: "Базовые приветствия:",
+                                content: "Hallo! Ich heiße [Ваше имя]. Wie geht's?"
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1467269204594-9661b134dd2b?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "На первом занятии вы знакомитесь с Анной, которая рассказывает о пропаже ее брата.",
+                            exercise: {
+                                title: "Вопросы и ответы:",
+                                content: "Wo ist dein Bruder? Was ist passiert?"
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1599946347371-68eb71b16afc?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Вы начинаете расследование и находите первую подсказку в парке Тиргартен.",
+                            exercise: {
+                                title: "Описание мест:",
+                                content: "Der Park ist sehr schön. Hier gibt es viele Bäume und Blumen."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1587330979470-3595ac045ab0?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Следуя за подсказками, вы обнаруживаете тайное сообщество художников.",
+                            exercise: {
+                                title: "Настоящее время:",
+                                content: "Ich suche den Bruder. Die Künstler helfen mir."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1463797221720-6b07e6426c24?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Вы находите брата Анны и раскрываете тайну берлинского арт-сообщества!",
+                            exercise: {
+                                title: "Радость и завершение:",
+                                content: "Wir finden ihn! Er ist bei den Künstlern. Alles ist gut!"
+                            }
+                        }
+                    ]
+                },
+                {
+                    title: "Приключение в Баварских Альпах",
+                    level: "A2",
+                    description: "Изучайте прошедшее время и расширяйте словарный запас в горном походе",
+                    scenes: [
+                        {
+                            image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Вы начинаете поход по Баварским Альпам с опытным гидом Маркусом.",
+                            exercise: {
+                                title: "Прошедшее время (Perfekt):",
+                                content: "Gestern bin ich in München angekommen. Das Wetter war perfekt."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1578632749014-ca77efd052eb?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "По пути Маркус рассказывает местные легенды о спрятанных сокровищах.",
+                            exercise: {
+                                title: "Вопросы в прошлом:",
+                                content: "Was hat er gesagt? Wann ist das passiert?"
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1548761202-78ecbd38f0d3?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Вы находите старую карту, которая может привести к легендарным сокровищам.",
+                            exercise: {
+                                title: "Дательный падеж:",
+                                content: "Ich gebe dem Guide die Karte. Er dankt mir für den Fund."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1551632811-561732d1e306?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Преодолевая горные тропы, вы приближаетесь к месту, указанному на карте.",
+                            exercise: {
+                                title: "Предлоги с дательным:",
+                                content: "Wir gehen mit dem Guide zum Berg. Die Karte ist von einem alten Schatz."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1464822759849-deb9df5c95c9?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Вы находите не сокровища, а нечто более ценное - древние артефакты исторической важности!",
+                            exercise: {
+                                title: "Сложные предложения:",
+                                content: "Obwohl wir keinen Schatz fanden, waren die Artefakte sehr wertvoll für die Geschichte."
+                            }
+                        }
+                    ]
+                }
+            ],
+            italian: [
+                {
+                    title: "Тайны Венеции",
+                    level: "A1",
+                    description: "Изучайте базовый итальянский в романтической истории о загадках Венеции",
+                    scenes: [
+                        {
+                            image: "https://images.unsplash.com/photo-1514890547357-a9ee288728e0?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Вы прибываете в Венецию на карнавал. Город кажется волшебным с его каналами и масками.",
+                            exercise: {
+                                title: "Базовые приветствия:",
+                                content: "Ciao! Mi chiamo [Ваше имя]. Piacere di conoscerti!"
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1532012197227-f592edf6e4c9?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "На карнавале вы встречаете таинственного незнакомца в маске, который передает вам старинный ключ.",
+                            exercise: {
+                                title: "Вопросы:",
+                                content: "Chi sei? Che cosa è questo?"
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Вы начинаете поиски замка, который откроется этим ключом, блуждая по узким улочкам Венеции.",
+                            exercise: {
+                                title: "Описание мест:",
+                                content: "La città è bellissima. I canali sono romantici. Le case sono antiche."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Ключ подходит к старому сундуку в заброшенном палаццо. Внутри вы находите дневник.",
+                            exercise: {
+                                title: "Настоящее время:",
+                                content: "Io trovo un diario antico. Noi leggiamo la storia insieme."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1495567720989-cebdbddbe13d?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Дневник раскрывает историю любви, которая изменила судьбу двух знатных семей Венеции!",
+                            exercise: {
+                                title: "Выражение эмоций:",
+                                content: "Che storia romantica! Sono molto commosso/commossa dalla loro storia d'amore."
+                            }
+                        }
+                    ]
+                },
+                {
+                    title: "Сицилийские приключения",
+                    level: "A2",
+                    description: "Освойте прошедшее время и расширьте словарный запас в кулинарном путешествии",
+                    scenes: [
+                        {
+                            image: "https://images.unsplash.com/photo-1544966503-7cc5ac882d5f?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Вы приезжаете на Сицилию, чтобы научиться традиционной итальянской кухне у знаменитого шеф-повара.",
+                            exercise: {
+                                title: "Прошедшее время (Passato Prossimo):",
+                                content: "Ieri sono arrivato/arrivata in Sicilia. Il viaggio è stato lungo ma piacevole."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Шеф-повар рассказывает вам семейную тайну, связанную со старинным рецептом.",
+                            exercise: {
+                                title: "Косвенная речь:",
+                                content: "Il chef ha detto che il ricetto è un segreto di famiglia da generazioni."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1533777324565-a040eb52facd?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Вы посещаете местный рынок, чтобы купить свежие ингредиенты для секретного рецепта.",
+                            exercise: {
+                                title: "Покупки и еда:",
+                                content: "Compro pomodori freschi, basilico e aglio. Il mercato è colorato e vivace."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Во время готовки вы находите спрятанную записку, которая раскрывает настоящую историю рецепта.",
+                            exercise: {
+                                title: "Описание процессов:",
+                                content: "Mentre cucinavo, ho trovato un biglietto nascosto nella scatola delle spezie."
+                            }
+                        },
+                        {
+                            image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80",
+                            text: "Вы не только осваиваете знаменитый рецепт, но и помогаете восстановить историческую справедливость!",
+                            exercise: {
+                                title: "Сложные предложения:",
+                                content: "Sebbene la verità fosse dolorosa, abbiamo deciso di raccontarla alla famiglia."
+                            }
+                        }
+                    ]
+                }
+            ]
+        };
+
+        // Данные для тестов
+        const testsData = {
+            english: [
+                {
+                    question: "Как правильно поздороваться на английском?",
+                    answers: [
+                        { text: "Hello! My name is...", correct: true },
+                        { text: "Goodbye! My name is...", correct: false },
+                        { text: "Thank you! My name is...", correct: false },
+                        { text: "Sorry! My name is...", correct: false }
+                    ],
+                    explanation: "Правильный ответ: 'Hello! My name is...' - это стандартное приветствие при знакомстве."
+                },
+                {
+                    question: "Какое время используется в предложении: 'I work every day'?",
+                    answers: [
+                        { text: "Past Simple", correct: false },
+                        { text: "Present Simple", correct: true },
+                        { text: "Future Simple", correct: false },
+                        { text: "Present Continuous", correct: false }
+                    ],
+                    explanation: "Present Simple используется для описания регулярных действий и привычек."
+                },
+                {
+                    question: "Как спросить 'Что случилось?' на английском?",
+                    answers: [
+                        { text: "What happened?", correct: true },
+                        { text: "When happened?", correct: false },
+                        { text: "Where happened?", correct: false },
+                        { text: "Why happened?", correct: false }
+                    ],
+                    explanation: "'What happened?' - правильный способ спросить о произошедшем событии."
+                }
+            ],
+            german: [
+                {
+                    question: "Как представиться на немецком?",
+                    answers: [
+                        { text: "Hallo! Ich heiße...", correct: true },
+                        { text: "Tschüss! Ich heiße...", correct: false },
+                        { text: "Danke! Ich heiße...", correct: false },
+                        { text: "Entschuldigung! Ich heiße...", correct: false }
+                    ],
+                    explanation: "'Hallo! Ich heiße...' - стандартное приветствие при знакомстве на немецком."
+                },
+                {
+                    question: "Как спросить 'Где ты?' на немецком?",
+                    answers: [
+                        { text: "Wo bist du?", correct: true },
+                        { text: "Wer bist du?", correct: false },
+                        { text: "Was bist du?", correct: false },
+                        { text: "Wann bist du?", correct: false }
+                    ],
+                    explanation: "'Wo bist du?' - правильный вопрос о местоположении человека."
+                }
+            ],
+            italian: [
+                {
+                    question: "Как поздороваться на итальянском?",
+                    answers: [
+                        { text: "Ciao! Mi chiamo...", correct: true },
+                        { text: "Arrivederci! Mi chiamo...", correct: false },
+                        { text: "Grazie! Mi chiamo...", correct: false },
+                        { text: "Scusa! Mi chiamo...", correct: false }
+                    ],
+                    explanation: "'Ciao! Mi chiamo...' - неформальное приветствие при знакомстве на итальянском."
+                },
+                {
+                    question: "Что означает 'Piacere di conoscerti'?",
+                    answers: [
+                        { text: "Приятно познакомиться", correct: true },
+                        { text: "До свидания", correct: false },
+                        { text: "Спасибо", correct: false },
+                        { text: "Извините", correct: false }
+                    ],
+                    explanation: "'Piacere di conoscerti' дословно переводится как 'Приятно познакомиться с тобой'."
+                }
+            ]
+        };
+
+        // Элементы DOM
+        const mainPage = document.getElementById('mainPage');
+        const chooseLanguageBtn = document.getElementById('chooseLanguageBtn');
+        const testKnowledgeBtn = document.getElementById('testKnowledgeBtn');
+        const languageModal = document.getElementById('languageModal');
+        const storyModal = document.getElementById('storyModal');
+        const storiesContainer = document.getElementById('storiesContainer');
+        const storyPage = document.getElementById('storyPage');
+        const storyContent = document.getElementById('storyContent');
+        const testPage = document.getElementById('testPage');
+        const testContent = document.getElementById('testContent');
+        const resultsPage = document.getElementById('resultsPage');
+        const resultsContent = document.getElementById('resultsContent');
+        const completionModal = document.getElementById('completionModal');
+        const completionText = document.getElementById('completionText');
+        const backToHomeBtn = document.getElementById('backToHomeBtn');
+        const nextLevelBtn = document.getElementById('nextLevelBtn');
+        const testKnowledgeCompletionBtn = document.getElementById('testKnowledgeCompletionBtn');
+        const languageOptions = document.querySelectorAll('.option[data-lang]');
+
+        // Текущее состояние
+        let currentLanguage = null;
+        let currentStoryIndex = 0;
+        let currentSceneIndex = 0;
+        let currentTestQuestion = 0;
+        let userAnswers = [];
+        let testMode = false;
+
+        // Открытие модального окна выбора языка
+        chooseLanguageBtn.addEventListener('click', () => {
+            testMode = false;
+            languageModal.classList.add('active');
+        });
+
+        testKnowledgeBtn.addEventListener('click', () => {
+            testMode = true;
+            languageModal.classList.add('active');
+        });
+
+        // Кнопка "Протестировать знания" в окне поздравления
+        testKnowledgeCompletionBtn.addEventListener('click', () => {
+            completionModal.classList.remove('active');
+            storyPage.classList.remove('active');
+            testMode = true;
+            languageModal.classList.add('active');
+        });
+
+        // Выбор языка
+        languageOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                currentLanguage = option.getAttribute('data-lang');
+                languageModal.classList.remove('active');
+                
+                if (testMode) {
+                    startTest();
+                } else {
+                    // Заполнение модального окна с историями
+                    storiesContainer.innerHTML = '';
+                    storiesData[currentLanguage].forEach((story, index) => {
+                        const storyElement = document.createElement('div');
+                        storyElement.className = 'story-card';
+                        storyElement.innerHTML = `
+                            <img src="${story.scenes[0].image}" alt="${story.title}" class="story-card-image">
+                            <div class="story-card-level">${story.level}</div>
+                            <div class="story-card-content">
+                                <h3 class="story-card-title">${story.title}</h3>
+                                <p class="story-card-description">${story.description}</p>
+                            </div>
+                        `;
+                        storyElement.addEventListener('click', () => {
+                            currentStoryIndex = index;
+                            currentSceneIndex = 0;
+                            startStory();
+                        });
+                        storiesContainer.appendChild(storyElement);
+                    });
+                    
+                    // Показ модального окна с историями
+                    setTimeout(() => {
+                        storyModal.classList.add('active');
+                    }, 300);
+                }
+            });
+        });
+
+        // Начало истории
+        function startStory() {
+            storyModal.classList.remove('active');
+            mainPage.classList.remove('active');
+            
+            setTimeout(() => {
+                showScene();
+                storyPage.classList.add('active');
+            }, 300);
+        }
+
+        // Показ текущей сцены
+        function showScene() {
+            const story = storiesData[currentLanguage][currentStoryIndex];
+            const scene = story.scenes[currentSceneIndex];
+            
+            storyContent.innerHTML = `
+                <h2 class="story-title">${story.title} - Сцена ${currentSceneIndex + 1}</h2>
+                <div class="story-scene active">
+                    <img src="${scene.image}" alt="Сцена ${currentSceneIndex + 1}" class="scene-image">
+                    <div class="scene-text">${scene.text}</div>
+                    ${scene.exercise ? `
+                        <div class="language-exercise">
+                            <div class="exercise-title">${scene.exercise.title}</div>
+                            <div>${scene.exercise.content}</div>
+                        </div>
+                    ` : ''}
+                    <div class="story-navigation">
+                        <button class="btn btn-secondary" id="prevSceneBtn" ${currentSceneIndex === 0 ? 'disabled' : ''}>
+                            ← Назад
+                        </button>
+                        <button class="btn" id="nextSceneBtn">
+                            ${currentSceneIndex === story.scenes.length - 1 ? 'Завершить историю' : 'Далее →'}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Обработчики навигации
+            document.getElementById('prevSceneBtn').addEventListener('click', prevScene);
+            document.getElementById('nextSceneBtn').addEventListener('click', nextScene);
+        }
+
+        // Следующая сцена
+        function nextScene() {
+            const story = storiesData[currentLanguage][currentStoryIndex];
+            
+            if (currentSceneIndex < story.scenes.length - 1) {
+                currentSceneIndex++;
+                showScene();
+            } else {
+                // Завершение истории
+                showCompletionModal();
+            }
+        }
+
+        // Предыдущая сцена
+        function prevScene() {
+            if (currentSceneIndex > 0) {
+                currentSceneIndex--;
+                showScene();
+            }
+        }
+
+        // Начало теста
+        function startTest() {
+            currentTestQuestion = 0;
+            userAnswers = [];
+            mainPage.classList.remove('active');
+            showTestQuestion();
+            testPage.classList.add('active');
+        }
+
+        // Показ вопроса теста
+        function showTestQuestion() {
+            const test = testsData[currentLanguage];
+            const question = test[currentTestQuestion];
+            
+            testContent.innerHTML = `
+                <div class="test-progress">Вопрос ${currentTestQuestion + 1} из ${test.length}</div>
+                <div class="test-question active">
+                    <div class="question-text">${question.question}</div>
+                    <div class="answers-container">
+                        ${question.answers.map((answer, index) => `
+                            <button class="answer-btn" data-index="${index}">${answer.text}</button>
+                        `).join('')}
+                    </div>
+                    <div class="test-navigation">
+                        <button class="btn btn-secondary" id="prevTestBtn" ${currentTestQuestion === 0 ? 'disabled' : ''}>
+                            ← Назад
+                        </button>
+                        <button class="btn" id="nextTestBtn" style="display: none;">
+                            ${currentTestQuestion === test.length - 1 ? 'Завершить тест' : 'Далее →'}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Обработчики ответов
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const selectedIndex = parseInt(e.target.getAttribute('data-index'));
+                    const isCorrect = question.answers[selectedIndex].correct;
+                    
+                    // Сохраняем ответ пользователя
+                    userAnswers[currentTestQuestion] = {
+                        question: question.question,
+                        selectedAnswer: question.answers[selectedIndex].text,
+                        correctAnswer: question.answers.find(a => a.correct).text,
+                        isCorrect: isCorrect,
+                        explanation: question.explanation
+                    };
+                    
+                    // Показываем правильность ответа
+                    document.querySelectorAll('.answer-btn').forEach((button, index) => {
+                        if (question.answers[index].correct) {
+                            button.classList.add('correct');
+                        } else if (index === selectedIndex) {
+                            button.classList.add('incorrect');
+                        }
+                        button.disabled = true;
+                    });
+                    
+                    document.getElementById('nextTestBtn').style.display = 'block';
+                });
+            });
+
+            // Обработчики навигации
+            document.getElementById('prevTestBtn').addEventListener('click', prevTestQuestion);
+            document.getElementById('nextTestBtn').addEventListener('click', nextTestQuestion);
+        }
+
+        // Следующий вопрос теста
+        function nextTestQuestion() {
+            const test = testsData[currentLanguage];
+            
+            if (currentTestQuestion < test.length - 1) {
+                currentTestQuestion++;
+                showTestQuestion();
+            } else {
+                showTestResults();
+            }
+        }
+
+        // Предыдущий вопрос теста
+        function prevTestQuestion() {
+            if (currentTestQuestion > 0) {
+                currentTestQuestion--;
+                showTestQuestion();
+            }
+        }
+
+        // Показ результатов теста
+        function showTestResults() {
+            const correctAnswers = userAnswers.filter(answer => answer.isCorrect).length;
+            const totalQuestions = userAnswers.length;
+            
+            testPage.classList.remove('active');
+            
+            resultsContent.innerHTML = `
+                <h2 class="results-title">Результаты теста</h2>
+                <div class="results-stats">
+                    <div class="stat-card stat-correct">
+                        <div class="stat-number">${correctAnswers}</div>
+                        <div>Правильных ответов</div>
+                    </div>
+                    <div class="stat-card stat-incorrect">
+                        <div class="stat-number">${totalQuestions - correctAnswers}</div>
+                        <div>Неправильных ответов</div>
+                    </div>
+                </div>
+                <div class="completion-buttons">
+                    <button class="btn btn-secondary" id="backToHomeFromResults">Главная</button>
+                    <button class="btn" id="reviewQuestionsBtn">Изучить вопросы</button>
+                </div>
+            `;
+            
+            document.getElementById('backToHomeFromResults').addEventListener('click', () => {
+                resultsPage.classList.remove('active');
+                mainPage.classList.add('active');
+            });
+            
+            document.getElementById('reviewQuestionsBtn').addEventListener('click', showQuestionsReview);
+            
+            resultsPage.classList.add('active');
+        }
+
+        // Показ обзора вопросов
+        function showQuestionsReview() {
+            resultsContent.innerHTML = `
+                <h2 class="results-title">Обзор вопросов</h2>
+                ${userAnswers.map((answer, index) => `
+                    <div class="review-item">
+                        <div class="review-question">${index + 1}. ${answer.question}</div>
+                        <div class="review-answer ${answer.isCorrect ? 'correct' : 'incorrect'}">
+                            Ваш ответ: ${answer.selectedAnswer}
+                        </div>
+                        ${!answer.isCorrect ? `
+                            <div class="review-answer correct">
+                                Правильный ответ: ${answer.correctAnswer}
+                            </div>
+                        ` : ''}
+                        <div class="review-explanation">
+                            ${answer.explanation}
+                        </div>
+                    </div>
+                `).join('')}
+                <div class="completion-buttons">
+                    <button class="btn btn-secondary" id="backToHomeFromReview">Главная</button>
+                </div>
+            `;
+            
+            document.getElementById('backToHomeFromReview').addEventListener('click', () => {
+                resultsPage.classList.remove('active');
+                mainPage.classList.add('active');
+            });
+        }
+
+        // Показ окна завершения
+        function showCompletionModal() {
+            const story = storiesData[currentLanguage][currentStoryIndex];
+            completionText.textContent = `Ты прошел(а) обучение уровня ${story.level} в ${getLanguageName(currentLanguage)} языке!`;
+            completionModal.classList.add('active');
+        }
+
+        // Возврат на главную страницу
+        backToHomeBtn.addEventListener('click', () => {
+            completionModal.classList.remove('active');
+            storyPage.classList.remove('active');
+            mainPage.classList.add('active');
+        });
+
+        // Переход на следующий уровень
+        nextLevelBtn.addEventListener('click', () => {
+            completionModal.classList.remove('active');
+            
+            if (currentStoryIndex < storiesData[currentLanguage].length - 1) {
+                currentStoryIndex++;
+                currentSceneIndex = 0;
+                startStory();
+            } else {
+                // Если это последняя история
+                storyPage.classList.remove('active');
+                mainPage.classList.add('active');
+                alert('Вы завершили все доступные истории для этого языка!');
+            }
+        });
+
+        // Получение названия языка
+        function getLanguageName(langCode) {
+            const names = {
+                english: 'английском',
+                german: 'немецком',
+                italian: 'итальянском'
+            };
+            return names[langCode] || langCode;
+        }
+
+        // Закрытие модальных окон при клике вне их
+        document.addEventListener('click', (e) => {
+            if (e.target === languageModal) {
+                languageModal.classList.remove('active');
+            }
+            if (e.target === storyModal) {
+                storyModal.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
